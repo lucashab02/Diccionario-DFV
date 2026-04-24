@@ -350,6 +350,25 @@ def api_add_product():
     save_labs_data()
     return jsonify({"ok": True})
 
+@app.route("/api/delete_product", methods=["POST"])
+def api_delete_product():
+    data = request.json
+    lab = data.get("laboratorio", "")
+    nombre_lab = data.get("nombre_lab", "").strip()
+    if not lab or not nombre_lab:
+        return jsonify({"error": "datos incompletos"}), 400
+    # Remover de memoria
+    if lab in LISTA_LAB and nombre_lab in LISTA_LAB[lab]:
+        LISTA_LAB[lab].remove(nombre_lab)
+    # Remover de DB
+    conn = get_db()
+    conn.execute("DELETE FROM equivalencias WHERE laboratorio=? AND nombre_lab=?", (lab, nombre_lab))
+    conn.execute("DELETE FROM productos_extra WHERE laboratorio=? AND nombre_lab=?", (lab, nombre_lab))
+    conn.commit()
+    conn.close()
+    save_labs_data()
+    return jsonify({"ok": True})
+
 @app.route("/api/add_lab", methods=["POST"])
 def api_add_lab():
     data = request.json

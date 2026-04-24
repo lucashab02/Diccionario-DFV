@@ -7308,64 +7308,6 @@
     ]
   },
   {
-    "lab": "MERIAL CAD. FRIO",
-    "proveedor_ids": [
-      91
-    ],
-    "productos_lab": [
-      "PUREVAX FEL V X 1 DS",
-      "PUREVAX RCP x 1DS",
-      "RABISIN * CAJA 1 DS.",
-      "RECOMBITEK C8,INJVI/1ML 25/1DS AR"
-    ],
-    "catalogo": [
-      {
-        "id": "90260",
-        "descripcion": "IMMITICIDE CAJA X 5 FRASCO"
-      },
-      {
-        "id": "90263",
-        "descripcion": "LIBRETA SANITARIA MERIAL"
-      },
-      {
-        "id": "91000",
-        "descripcion": ".MERIAL BIVIROVAX X DOSIS(DISC)"
-      },
-      {
-        "id": "910021",
-        "descripcion": ".MERIAL PUREVAX RCPCH VTO 08/15(DISC)"
-      },
-      {
-        "id": "910026",
-        "descripcion": "MERIAL RABISIN VENC. 01/11/2014"
-      },
-      {
-        "id": "91021",
-        "descripcion": ".MERIAL PUREVAX RCPCH X(DISC)"
-      },
-      {
-        "id": "9105",
-        "descripcion": "DILUYENTE (M)"
-      },
-      {
-        "id": "91103",
-        "descripcion": ".RECOMBITEK C4+CV (DISC)"
-      },
-      {
-        "id": "91105",
-        "descripcion": ".RECOMBITEK C6+CV (DISC)"
-      },
-      {
-        "id": "91106",
-        "descripcion": ".RECOMBITEK C3(DISC)"
-      },
-      {
-        "id": "91107",
-        "descripcion": ".RECOMBITEK C4+CV VTO CORTO (DISC)"
-      }
-    ]
-  },
-  {
     "lab": "PF- ZOETIS",
     "proveedor_ids": [
       283
@@ -7381,7 +7323,6 @@
       "Artroglycan 200 mg 90 compr. (caja x 1)",
       "CERENIA SOL 10MG/MLX20ML VLX1",
       "CLAVAMOX TABS 250 MG X 50 TABS",
-      "CYTOPOINT ALGCLM 20MG VACX1DS VLX2",
       "CYTOPOINT ALGCLM 40MG VACX1DS VLX2",
       "Convenia SOL 80 mg (10 ml)",
       "Felocell CVR x 25 ds",
@@ -10564,8 +10505,30 @@
     "proveedor_ids": [
       231
     ],
-    "productos_lab": [],
-    "catalogo": []
+    "productos_lab": [
+      "PUREVAX FEL V X 1 DS",
+      "PUREVAX RCP x 1DS",
+      "RABISIN * CAJA 1 DS.",
+      "RECOMBITEK C8,INJVI/1ML 25/1DS AR"
+    ],
+    "catalogo": [
+      {
+        "id": "91017",
+        "descripcion": "PUREVAX FEL X DOSIS"
+      },
+      {
+        "id": "231225",
+        "descripcion": "PUREVAX RCP X DOSIS (TRIPLE FELINA)"
+      },
+      {
+        "id": "91026",
+        "descripcion": "RABISIN X DOSIS"
+      },
+      {
+        "id": "2311002",
+        "descripcion": "RECOMBITEK C8"
+      }
+    ]
   },
   {
     "lab": "PFIZER CAD. FRIO",
@@ -10573,8 +10536,69 @@
       901
     ],
     "productos_lab": [
-      "LIBRELA SOL 10MG/MLX1ML VLX2"
+      "LIBRELA SOL 15MG/MLX1ML VLX2",
+      "LIBRELA SOL 20MG/MLX1ML VLX2",
+      "LIBRELA SOL 30MG/MLX1ML VLX2",
+      "LIBRELA SOL 5MG/MLX1ML VLX2",
+      "LIBRELA SOL 10MG/MLX1ML VLX2",
+      "CYTOPOINT ALGCLM 20MG VACX1DS VLX2",
+      "CYTOPOINT ALGCLM 40MG VACX1DS VLX2",
+      "Felocell CVR x 25 ds",
+      "SOLENSIA SOL 7MG/MLX1ML VLX2",
+      "Vanguard Plus 5 L4 CV x 25 ds",
+      "Vanguard Plus 5 L4 x 25 ds",
+      "Vanguard Plus 5 x 25 ds",
+      "Vanguard Plus 5+CV x 25 ds"
     ],
-    "catalogo": []
+    "catalogo": [
+      {
+        "id": "90104",
+        "descripcion": "LIBRELA 20 A 30KG CAJA X 2 VIALES 15MG."
+      },
+      {
+        "id": "90105",
+        "descripcion": "LIBRELA 30 A 40KG CAJA X 2 VIALES 20MG."
+      },
+      {
+        "id": "90106",
+        "descripcion": "LIBRELA 40 A 60KG CAJA X 2 VIALES 30MG."
+      },
+      {
+        "id": "90101",
+        "descripcion": "LIBRELA 05 A 10KG CAJA X 2 VIALES 5MG."
+      },
+      {
+        "id": "283570",
+        "descripcion": "CYTOPOINT X 20 MG - CAJA X 2 VIALES"
+      },
+      {
+        "id": "283571",
+        "descripcion": "CYTOPOINT X 40 MG - CAJA X 2 VIALES"
+      },
+      {
+        "id": "901045",
+        "descripcion": "PF FELOCELL 3 X DOSIS"
+      },
+      {
+        "id": "901445",
+        "descripcion": "SOLENSIA 7 MG/ML X 2 VIALES 1 ML"
+      },
+      {
+        "id": "901068",
+        "descripcion": "PF VANG PLUS 5L4CV X DOSIS"
+      },
+      {
+        "id": "901064",
+        "descripcion": "PF VANG PLUS 5L4 X DOSIS"
+      },
+      {
+        "id": "901060",
+        "descripcion": "PF VANG PLUS 5  X DOSIS"
+      },
+      {
+        "id": "901061",
+        "descripcion": "PF VANG PLUS 5CV X DOSIS"
+      }
+    ]
   }
 ]

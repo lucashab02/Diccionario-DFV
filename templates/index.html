@@ -196,6 +196,29 @@ td.name-own{min-width:240px}
   </div>
 </div>
 
+<!-- MODAL EDITAR CÓDIGO PRODUCTO -->
+<div class="modal-overlay" id="modal-edit-product-code">
+  <div class="modal" style="width:440px">
+    <h3>Editar equivalencia — <span id="epc-labname" style="font-weight:400;color:var(--muted);font-size:14px"></span></h3>
+    <div class="field">
+      <div class="label">Código en nuestro sistema</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <input class="input" id="epc-code" type="text" placeholder="Ej: 1042" style="width:120px" oninput="lookupEpcCode()">
+        <span id="epc-code-status" style="font-size:12px"></span>
+      </div>
+    </div>
+    <div class="field" id="epc-name-field" style="display:none">
+      <div class="label">Descripción (código no encontrado en catálogo)</div>
+      <input class="input" id="epc-name" placeholder="Ingresar descripción manualmente">
+    </div>
+    <div id="epc-found" style="display:none;padding:8px 10px;background:#f0faf4;border-radius:6px;font-size:13px;color:#2d6a4f;margin-top:4px"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
+      <button class="btn btn-secondary btn-sm" onclick="closeModal('modal-edit-product-code')">Cancelar</button>
+      <button class="btn btn-primary btn-sm" onclick="saveProductCode()">Guardar</button>
+    </div>
+  </div>
+</div>
+
 <!-- MODAL MODIFICAR ID LAB -->
 <div class="modal-overlay" id="modal-edit-ids">
   <div class="modal" style="width:380px">
@@ -392,17 +415,34 @@ function renderTable() {
     const opts = '<option value="">— Sin asignar —</option>' +
       currentCatalog.map(c => `<option value="${c.id}"${c.id === p.id_catalogo ? ' selected' : ''}>${c.descripcion}</option>`).join('');
 
+    const safe = esc(p.nombre_lab).replace(/[^a-z0-9]/gi,'_');
     return `<tr style="${p.status === 'suggested' ? 'background:#fffbf0' : ''}">
       <td class="name-lab" title="${esc(p.nombre_lab)}">${esc(p.nombre_lab)}</td>
       <td class="arrow">→</td>
       <td class="name-own" style="display:flex;align-items:center;gap:4px">
-        <div style="flex:1;position:relative" id="cell-${esc(p.nombre_lab).replace(/[^a-z0-9]/gi,'_')}">
+        <div style="flex:1;position:relative" id="cell-${safe}">
           <select class="${selClass}" style="width:100%" onchange="mapProduct('${esc(p.nombre_lab)}',this.value,this.options[this.selectedIndex].text)">
             ${opts}
           </select>
         </div>
         <button class="btn btn-sm" style="background:var(--bg);border:1px solid var(--border);padding:4px 7px;font-size:13px" title="Buscar libremente" onclick="openFreeSearch('${esc(p.nombre_lab)}')">&#9998;</button>
         ${confirmBtn}
+        <div style="position:relative;display:inline-block">
+          <button onclick="toggleProdMenu(event,'pmenu-${safe}')" style="background:none;border:none;cursor:pointer;padding:4px 5px;color:#bbb;line-height:1;display:flex;align-items:center;border-radius:4px" onmouseover="this.style.background='#f0f0f0'" onmouseout="this.style.background='none'">
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+          </button>
+          <div id="pmenu-${safe}" style="display:none;position:absolute;right:0;top:100%;margin-top:2px;background:#fff;border:1px solid #e0e0e0;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,.12);z-index:999;min-width:160px;padding:4px 0">
+            <button onclick="openEditProductCode('${esc(p.nombre_lab)}','${esc(p.id_catalogo||'')}','${esc(p.nombre_catalogo||'')}')" style="display:flex;align-items:center;gap:8px;width:100%;padding:8px 14px;background:none;border:none;cursor:pointer;font-size:13px;color:#444;text-align:left" onmouseover="this.style.background='#f5f5f5'" onmouseout="this.style.background='none'">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+              Editar código
+            </button>
+            <div style="height:1px;background:#f0f0f0;margin:2px 0"></div>
+            <button onclick="deleteProduct('${esc(p.nombre_lab)}')" style="display:flex;align-items:center;gap:8px;width:100%;padding:8px 14px;background:none;border:none;cursor:pointer;font-size:13px;color:#e74c3c;text-align:left" onmouseover="this.style.background='#fff5f5'" onmouseout="this.style.background='none'">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+              Eliminar producto
+            </button>
+          </div>
+        </div>
       </td>
       <td><span class="badge ${badgeClass}">${badgeText}</span></td>
       <td><div class="score-wrap">${score}</div></td>
@@ -771,6 +811,101 @@ async function deleteLab() {
 
 function exportCSV() {
   window.location.href = '/api/export';
+}
+
+// ── PRODUCT MENU ────────────────────────────────────────────────
+let activeProdMenu = null;
+function toggleProdMenu(e, menuId) {
+  e.stopPropagation();
+  if (activeProdMenu && activeProdMenu !== menuId) {
+    const prev = document.getElementById(activeProdMenu);
+    if (prev) prev.style.display = 'none';
+  }
+  const menu = document.getElementById(menuId);
+  if (!menu) return;
+  menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
+  activeProdMenu = menu.style.display === 'block' ? menuId : null;
+}
+document.addEventListener('click', () => {
+  if (activeProdMenu) {
+    const m = document.getElementById(activeProdMenu);
+    if (m) m.style.display = 'none';
+    activeProdMenu = null;
+  }
+});
+
+let epcNombreLab = null;
+function openEditProductCode(nombreLab, idCatalogo, nombreCatalogo) {
+  if (activeProdMenu) {
+    const m = document.getElementById(activeProdMenu);
+    if (m) m.style.display = 'none';
+    activeProdMenu = null;
+  }
+  epcNombreLab = nombreLab;
+  document.getElementById('epc-labname').textContent = nombreLab;
+  document.getElementById('epc-code').value = idCatalogo || '';
+  document.getElementById('epc-name').value = nombreCatalogo || '';
+  document.getElementById('epc-code-status').textContent = '';
+  document.getElementById('epc-found').style.display = 'none';
+  document.getElementById('epc-name-field').style.display = 'none';
+  if (idCatalogo) lookupEpcCode();
+  openModal('modal-edit-product-code');
+}
+
+function lookupEpcCode() {
+  const code = document.getElementById('epc-code').value.trim();
+  const statusEl = document.getElementById('epc-code-status');
+  const foundEl = document.getElementById('epc-found');
+  const nameField = document.getElementById('epc-name-field');
+  if (!code) { statusEl.textContent = ''; foundEl.style.display = 'none'; nameField.style.display = 'none'; return; }
+  const match = currentCatalog.find(c => String(c.id) === code);
+  if (match) {
+    statusEl.textContent = '✓';
+    statusEl.style.color = '#2d6a4f';
+    foundEl.textContent = match.descripcion;
+    foundEl.style.display = 'block';
+    nameField.style.display = 'none';
+    document.getElementById('epc-name').value = match.descripcion;
+  } else {
+    statusEl.textContent = 'No encontrado — ingresá descripción';
+    statusEl.style.color = '#c0392b';
+    foundEl.style.display = 'none';
+    nameField.style.display = 'block';
+  }
+}
+
+async function saveProductCode() {
+  const code = document.getElementById('epc-code').value.trim();
+  const name = document.getElementById('epc-name').value.trim();
+  if (!code) { showToast('Ingresá un código', 'error'); return; }
+  const match = currentCatalog.find(c => String(c.id) === code);
+  const nombreCat = match ? match.descripcion : name;
+  if (!nombreCat) { showToast('Ingresá una descripción', 'error'); return; }
+  const r = await fetch('/api/map', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ laboratorio: currentLab, nombre_lab: epcNombreLab, id_catalogo: code, nombre_catalogo: nombreCat })
+  });
+  if (!r.ok) { showToast('Error al guardar', 'error'); return; }
+  closeModal('modal-edit-product-code');
+  await selectLab(currentLab);
+  showToast('Equivalencia actualizada', 'success');
+}
+
+async function deleteProduct(nombreLab) {
+  if (activeProdMenu) {
+    const m = document.getElementById(activeProdMenu);
+    if (m) m.style.display = 'none';
+    activeProdMenu = null;
+  }
+  if (!confirm(`¿Eliminar "${nombreLab}" del laboratorio?\nEsto borrará también su equivalencia.`)) return;
+  const r = await fetch('/api/delete_product', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ laboratorio: currentLab, nombre_lab: nombreLab })
+  });
+  if (!r.ok) { showToast('Error al eliminar', 'error'); return; }
+  await selectLab(currentLab);
+  await loadStats();
+  showToast('Producto eliminado', 'success');
 }
 async function importCSV(input) {
   const file = input.files[0];

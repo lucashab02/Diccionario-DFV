@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diccionario de Equivalencias · DFV</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap');
+:root {
+  --bg:#f5f3ef;--surface:#fff;--border:#e2ddd7;--text:#1a1714;--muted:#8a8178;
+  --accent:#c4531a;--accent-light:#f5e6df;--green:#2d6a4f;--green-light:#d8f3dc;
+  --yellow:#b5830a;--yellow-light:#fff3cd;--red:#c0392b;--red-light:#fdecea;
+  --mono:'DM Mono',monospace;--sans:'DM Sans',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:100vh}
+header{background:var(--text);color:#fff;padding:14px 28px;display:flex;align-items:center;justify-content:space-between}
+header h1{font-family:var(--mono);font-size:13px;letter-spacing:.1em}
+.stats{font-family:var(--mono);font-size:11px;color:#aaa;display:flex;gap:20px}
+.stat-val{color:#fff;font-weight:600}
+.main{display:grid;grid-template-columns:260px 1fr;height:calc(100vh - 52px)}
+.sidebar{background:var(--surface);border-right:1px solid var(--border);overflow-y:auto;padding:12px 0}
+.sidebar-section{padding:6px 16px;font-family:var(--mono);font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.15em;margin-top:8px}
+.lab-item{display:flex;align-items:center;justify-content:space-between;padding:9px 16px;cursor:pointer;border-left:3px solid transparent;transition:all .15s}
+.lab-item:hover{background:var(--bg)}
+.lab-item.active{background:var(--accent-light);border-left-color:var(--accent)}
+.lab-name{font-size:13px;font-weight:500}
+.lab-badge{font-family:var(--mono);font-size:10px;padding:2px 6px;border-radius:3px;background:var(--bg);color:var(--muted)}
+.lab-badge.done{background:var(--green-light);color:var(--green)}
+.lab-badge.partial{background:var(--yellow-light);color:var(--yellow)}
+.sidebar-actions{padding:8px 16px;display:flex;flex-direction:column;gap:6px}
+.content{display:flex;flex-direction:column;overflow:hidden}
+.content-header{padding:18px 28px 14px;border-bottom:1px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.content-title{font-size:17px;font-weight:600}
+.content-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.header-actions{display:flex;gap:8px}
+.btn{padding:7px 14px;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;border:none;font-family:var(--sans);transition:all .15s}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:#a8431a}.btn-primary:disabled{background:#ccc;cursor:not-allowed}
+.btn-secondary{background:var(--bg);color:var(--text);border:1px solid var(--border)}.btn-secondary:hover{background:var(--border)}
+.btn-sm{padding:5px 10px;font-size:12px}
+.toolbar{padding:10px 28px;border-bottom:1px solid var(--border);background:var(--bg);display:flex;gap:8px;align-items:center;flex-shrink:0}
+.search{flex:1;padding:7px 12px;border:1px solid var(--border);border-radius:6px;font-size:13px;font-family:var(--sans);background:#fff;outline:none}
+.search:focus{border-color:var(--accent)}
+.filter-btn{padding:6px 11px;border:1px solid var(--border);border-radius:6px;font-size:12px;cursor:pointer;background:#fff;font-family:var(--sans);color:var(--muted);transition:all .15s}
+.filter-btn.active{background:var(--accent-light);border-color:var(--accent);color:var(--accent);font-weight:500}
+.progress-bar{height:3px;background:var(--accent-light);flex-shrink:0;display:none}
+.progress-fill{height:100%;background:var(--accent);width:0%;transition:width .3s}
+.table-wrap{flex:1;overflow-y:auto}
+table{width:100%;border-collapse:collapse}
+thead th{padding:9px 14px;text-align:left;font-size:11px;font-family:var(--mono);font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;background:var(--bg);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:1}
+tbody tr{border-bottom:1px solid var(--border);transition:background .1s}
+tbody tr:hover{background:#faf9f7}
+td{padding:9px 14px;font-size:13px;vertical-align:middle}
+td.name-lab{font-family:var(--mono);font-size:12px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+td.arrow{color:var(--border);font-size:15px;padding:0 6px;text-align:center;width:28px}
+td.name-own{min-width:240px}
+.own-select{width:100%;padding:5px 8px;border:1px solid var(--border);border-radius:5px;font-size:12px;font-family:var(--sans);background:#fff;cursor:pointer;outline:none}
+.own-select:focus{border-color:var(--accent)}
+.own-select.mapped{border-color:#b7d6b7;background:#f6fbf6}
+.own-select.unmapped{border-color:#e0c0b0;background:#fff8f5;color:var(--muted)}
+.badge{display:inline-block;padding:2px 7px;border-radius:4px;font-size:10px;font-family:var(--mono);font-weight:500;text-transform:uppercase;letter-spacing:.05em}
+.badge.confirmed{background:var(--green-light);color:var(--green)}
+.badge.suggested{background:var(--yellow-light);color:var(--yellow)}
+.badge.empty{background:var(--red-light);color:var(--red)}
+.score-wrap{text-align:center;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.score-bar{height:3px;background:var(--border);border-radius:2px;margin-top:3px;overflow:hidden}
+.score-fill{height:100%;background:var(--green);border-radius:2px}
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--muted);text-align:center;padding:40px}
+.empty-icon{font-size:44px;margin-bottom:14px}
+.empty-title{font-size:15px;font-weight:500;color:var(--text);margin-bottom:5px}
+.empty-sub{font-size:12px;max-width:260px}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;z-index:200}
+.modal-overlay.show{display:flex}
+.modal{background:#fff;border-radius:10px;padding:24px;width:460px;max-width:90vw;box-shadow:0 20px 60px rgba(0,0,0,.15)}
+.modal h3{font-size:15px;font-weight:600;margin-bottom:14px}
+.field{margin-bottom:10px}
+.label{font-size:10px;font-family:var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:3px}
+.input{width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:5px;font-size:13px;font-family:var(--sans);outline:none}
+.input:focus{border-color:var(--accent)}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+.toast{position:fixed;bottom:20px;right:20px;padding:10px 18px;border-radius:7px;font-size:13px;font-weight:500;z-index:300;transform:translateY(70px);opacity:0;transition:all .3s;box-shadow:0 4px 20px rgba(0,0,0,.15)}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{background:var(--green);color:#fff}
+.toast.error{background:var(--red);color:#fff}
+.toast.info{background:var(--text);color:#fff}
+.ai-banner{padding:10px 28px;background:var(--accent-light);border-bottom:1px solid #e8c8bb;font-size:12px;color:var(--accent);display:none;flex-shrink:0;align-items:center;gap:10px}
+.ai-banner.show{display:flex}
+.api-key-notice{padding:10px 28px;background:var(--yellow-light);border-bottom:1px solid #e8d88b;font-size:12px;color:var(--yellow);display:none;flex-shrink:0}
+.api-key-notice.show{display:block}
+</style>
+</head>
+<body>
+<header>
+  <h1>DICCIONARIO DE EQUIVALENCIAS · DFV</h1>
+  <div class="stats">
+    <span>LABS <span class="stat-val" id="s-labs">—</span></span>
+    <span>PRODUCTOS <span class="stat-val" id="s-total">—</span></span>
+    <span>MAPEADOS <span class="stat-val" id="s-mapped">—</span></span>
+    <span>PENDIENTES <span class="stat-val" id="s-pending">—</span></span>
+  </div>
+</header>
+
+<div class="main">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-section">Laboratorios</div>
+    <div id="lab-list"></div>
+    <div class="sidebar-section" style="margin-top:12px">Acciones</div>
+    <div class="sidebar-actions">
+      <button class="btn btn-primary btn-sm" id="btn-ai-all" onclick="runAIAll()">🤖 Match IA — Todos</button>
+      <button class="btn btn-secondary btn-sm" onclick="openModal('modal-lab')">+ Agregar laboratorio</button>
+      <button class="btn btn-secondary btn-sm" onclick="exportCSV()">↓ Exportar CSV</button>
+      <label class="btn btn-secondary btn-sm" style="cursor:pointer">
+        ↑ Importar CSV
+        <input type="file" accept=".csv" style="display:none" onchange="importCSV(this)">
+      </label>
+    </div>
+    <div class="sidebar-section" style="margin-top:12px">API Key</div>
+    <div style="padding:6px 16px">
+      <input class="input" type="password" id="api-key-input" placeholder="sk-ant-..." 
+             style="font-size:11px;padding:5px 8px"
+             oninput="saveApiKey(this.value)">
+      <div style="font-size:10px;color:var(--muted);margin-top:4px;font-family:var(--mono)">Para Match con IA</div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+    <div class="content-header">
+      <div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <div class="content-title" id="content-title">Seleccioná un laboratorio</div>
+          <div id="lab-menu-wrap" style="display:none;position:relative">
+            <button id="btn-lab-menu" onclick="toggleLabMenu(event)" title="Opciones del laboratorio" style="background:none;border:none;cursor:pointer;padding:2px 4px;color:#bbb;line-height:1;display:flex;align-items:center" onmouseover="this.style.color='#666'" onmouseout="this.style.color='#bbb'">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+            </button>
+            <div id="lab-dropdown" style="display:none;position:absolute;top:100%;left:0;margin-top:4px;background:#fff;border:1px solid #e0e0e0;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,.12);z-index:999;min-width:170px;padding:4px 0">
+              <button onclick="openEditIds()" style="display:flex;align-items:center;gap:8px;width:100%;padding:8px 14px;background:none;border:none;cursor:pointer;font-size:13px;color:#444;text-align:left" onmouseover="this.style.background='#f5f5f5'" onmouseout="this.style.background='none'">
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+                Modificar ID proveedor
+              </button>
+              <div style="height:1px;background:#f0f0f0;margin:2px 0"></div>
+              <button onclick="deleteLab()" style="display:flex;align-items:center;gap:8px;width:100%;padding:8px 14px;background:none;border:none;cursor:pointer;font-size:13px;color:#e74c3c;text-align:left" onmouseover="this.style.background='#fff5f5'" onmouseout="this.style.background='none'">
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+                Eliminar laboratorio
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="content-sub" id="content-sub">← Elegí un lab de la lista</div>
+      </div>
+      <div class="header-actions" id="header-actions" style="display:none">
+        <button class="btn btn-secondary btn-sm" onclick="openModal('modal-product')">+ Producto</button>
+        <button class="btn btn-secondary btn-sm" id="btn-confirm-all" onclick="confirmAllSuggested()" style="display:none">✓ Confirmar sugeridos</button>
+        <button class="btn btn-primary btn-sm" id="btn-ai" onclick="runAI()">🤖 Match IA</button>
+      </div>
+    </div>
+
+    <div class="ai-banner" id="ai-banner">
+      <span>🤖</span>
+      <span id="ai-status">Procesando con Claude...</span>
+      <div style="flex:1"><div class="score-bar" style="margin-top:0"><div class="score-fill" id="ai-progress" style="width:0%"></div></div></div>
+    </div>
+
+    <div class="toolbar" id="toolbar" style="display:none">
+      <input class="search" type="text" placeholder="Buscar producto..." id="search-input" oninput="filterProducts()">
+      <button class="filter-btn active" id="f-all" onclick="setFilter('all')">Todos</button>
+      <button class="filter-btn" id="f-suggested" onclick="setFilter('suggested')">🤖 Sugeridos <span id="f-suggested-count"></span></button>
+      <button class="filter-btn" id="f-mapped" onclick="setFilter('mapped')">Mapeados</button>
+      <button class="filter-btn" id="f-unmapped" onclick="setFilter('unmapped')">Sin mapear</button>
+    </div>
+
+    <div class="table-wrap" id="table-wrap">
+      <div class="empty-state">
+        <div class="empty-icon">📋</div>
+        <div class="empty-title">Diccionario de equivalencias</div>
+        <div class="empty-sub">Seleccioná un laboratorio para ver y gestionar los mapeos</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL BUSQUEDA LIBRE -->
+<div class="modal-overlay" id="modal-free-search">
+  <div class="modal" style="width:520px">
+    <h3>Buscar equivalencia</h3>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:10px" id="free-search-lab-name"></div>
+    <div class="field">
+      <div class="label">Buscar en catálogo</div>
+      <input class="input" id="free-search-input" placeholder="Escribi parte del nombre..." oninput="filterFreeSearch()" autocomplete="off">
+    </div>
+    <div id="free-search-results" style="max-height:260px;overflow-y:auto;border:1px solid var(--border);border-radius:5px;margin-top:4px"></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('modal-free-search')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL MODIFICAR ID LAB -->
+<div class="modal-overlay" id="modal-edit-ids">
+  <div class="modal" style="width:380px">
+    <h3>ID de proveedor — <span id="edit-ids-labname"></span></h3>
+    <div class="field">
+      <div class="label">ID del laboratorio en nuestro sistema</div>
+      <input class="input" id="edit-ids-value" type="number" min="1" placeholder="Ej: 200">
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
+      <button class="btn btn-secondary btn-sm" onclick="closeModal('modal-edit-ids')">Cancelar</button>
+      <button class="btn btn-primary btn-sm" onclick="saveLabIds()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PRODUCTO -->
+<div class="modal-overlay" id="modal-product">
+  <div class="modal" style="width:520px">
+    <h3>Agregar producto</h3>
+    <div class="field"><div class="label">Nombre en el lab</div>
+      <input class="input" id="np-name" placeholder="Ej: Simparica Tab 80mg x 1"></div>
+
+    <div class="field">
+      <div class="label">Código de nuestro sistema (opcional)</div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <input class="input" id="np-code-input" placeholder="Ej: 292901" oninput="lookupCode()" autocomplete="off" style="width:140px;flex-shrink:0">
+        <span style="font-size:12px;color:var(--muted)">o</span>
+        <input class="input" id="np-search" placeholder="Buscar por nombre..." oninput="filterNpSearch()" autocomplete="off" style="flex:1">
+      </div>
+      <div id="np-search-results" style="max-height:180px;overflow-y:auto;border:1px solid var(--border);border-radius:5px;margin-top:4px;display:none"></div>
+      <div id="np-selected" style="display:none;margin-top:6px;padding:6px 10px;background:var(--green-light);border-radius:5px;font-size:12px;color:var(--green)">
+        <span id="np-selected-text"></span>
+        <button onclick="clearNpSelected()" style="float:right;background:none;border:none;cursor:pointer;color:var(--green)">&#x2715;</button>
+      </div>
+      <div id="np-manual-name-wrap" style="display:none;margin-top:6px">
+        <div class="label" style="margin-bottom:3px">Descripción del producto en nuestro sistema</div>
+        <input class="input" id="np-manual-name" placeholder="Ej: SIMPARICA TRIO 80MG X1 COMP">
+      </div>
+      <input type="hidden" id="np-cat-id">
+      <input type="hidden" id="np-cat-name">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('modal-product')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveProduct()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL LAB -->
+<div class="modal-overlay" id="modal-lab">
+  <div class="modal">
+    <h3>Agregar laboratorio</h3>
+    <div class="field"><div class="label">Nombre</div>
+      <input class="input" id="nl-name" placeholder="Ej: ELANCO SRL"></div>
+    <div class="field"><div class="label">Dominio del remitente</div>
+      <input class="input" id="nl-domain" placeholder="Ej: elanco.com"></div>
+    <div class="field"><div class="label">IDs de proveedor en nuestro sistema</div>
+      <input class="input" id="nl-prov-ids" placeholder="Ej: 201, 202 (separados por coma)"></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('modal-lab')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveLab()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let currentLab = null;
+let currentLabData = null;
+let currentFilter = 'all';
+let searchTerm = '';
+let currentCatalog = [];
+let currentProducts = [];
+let allLabs = [];
+
+// ── API KEY ─────────────────────────────────────────────────────
+function saveApiKey(val) {
+  localStorage.setItem('dfv-api-key', val);
+}
+function loadApiKey() {
+  const k = localStorage.getItem('dfv-api-key') || '';
+  document.getElementById('api-key-input').value = k;
+  return k;
+}
+
+// ── STATS ───────────────────────────────────────────────────────
+async function loadStats() {
+  const r = await fetch('/api/stats');
+  const d = await r.json();
+  document.getElementById('s-labs').textContent = d.total_labs;
+  document.getElementById('s-total').textContent = d.total_productos;
+  document.getElementById('s-mapped').textContent = d.mapeados;
+  document.getElementById('s-pending').textContent = d.pendientes;
+}
+
+// ── LABS LIST ───────────────────────────────────────────────────
+async function loadLabList() {
+  const r = await fetch('/api/labs');
+  const labs = await r.json();
+  allLabs = labs;
+  if (currentLab) currentLabData = labs.find(l => l.name === currentLab) || currentLabData;
+  const container = document.getElementById('lab-list');
+  container.innerHTML = '';
+  for (const lab of labs) {
+    const pct = lab.total > 0 ? lab.mapped / lab.total : 0;
+    let cls = 'lab-badge';
+    if (pct === 1 && lab.total > 0) cls += ' done';
+    else if (lab.mapped > 0) cls += ' partial';
+    const ids = (lab.proveedor_ids || []).join(', ');
+    const div = document.createElement('div');
+    div.className = 'lab-item' + (lab.name === currentLab ? ' active' : '');
+    div.innerHTML = `
+      <span class="lab-name">${lab.name}</span>
+      <div style="display:flex;align-items:center;gap:4px">
+        <span class="${cls}">${lab.mapped}/${lab.total}</span>
+        ${ids ? `<span title="IDs proveedor: ${ids}" style="cursor:default;display:flex;align-items:center;color:#aaa" onclick="event.stopPropagation()"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></span>` : ''}
+      </div>`;
+    div.onclick = () => selectLab(lab.name);
+    container.appendChild(div);
+  }
+}
+
+// ── SELECT LAB ──────────────────────────────────────────────────
+async function selectLab(lab) {
+  currentLab = lab;
+  currentLabData = allLabs.find(l => l.name === lab) || null;
+  currentFilter = 'all';
+  searchTerm = '';
+  document.getElementById('search-input') && (document.getElementById('search-input').value = '');
+  ['f-all','f-mapped','f-unmapped'].forEach(id => document.getElementById(id).classList.remove('active'));
+  document.getElementById('f-all').classList.add('active');
+
+  document.getElementById('content-title').textContent = lab;
+  document.getElementById('lab-menu-wrap').style.display = 'block';
+  document.getElementById('header-actions').style.display = 'flex';
+  document.getElementById('toolbar').style.display = 'flex';
+  loadLabList();
+
+  const r = await fetch(`/api/lab/${encodeURIComponent(lab)}`);
+  const d = await r.json();
+  currentProducts = d.productos;
+  currentCatalog = d.catalogo;
+
+  const mapped = currentProducts.filter(p => p.status === 'confirmed').length;
+  document.getElementById('content-sub').textContent = `${currentProducts.length} productos · ${mapped} mapeados`;
+
+  // Populate modal catalog select
+  const sel = document.getElementById('np-cat');
+  sel.innerHTML = '<option value="">— Sin asignar —</option>' +
+    currentCatalog.map(p => `<option value="${p.id}">${p.descripcion}</option>`).join('');
+
+  renderTable();
+}
+
+// ── RENDER TABLE ────────────────────────────────────────────────
+function renderTable() {
+  const wrap = document.getElementById('table-wrap');
+  const filtered = currentProducts.filter(p => {
+    if (currentFilter === 'mapped' && p.status !== 'confirmed') return false;
+    if (currentFilter === 'unmapped' && p.status === 'confirmed') return false;
+    if (currentFilter === 'suggested' && p.status !== 'suggested') return false;
+    if (searchTerm && !p.nombre_lab.toLowerCase().includes(searchTerm.toLowerCase())) return false;
+    return true;
+  });
+
+  // Update suggested count badge
+  const suggestedCount = currentProducts.filter(p => p.status === 'suggested').length;
+  const countEl = document.getElementById('f-suggested-count');
+  if (countEl) countEl.textContent = suggestedCount > 0 ? `(${suggestedCount})` : '';
+
+  if (!filtered.length) {
+    wrap.innerHTML = `<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-title">Sin resultados</div><div class="empty-sub">No hay productos que coincidan</div></div>`;
+    return;
+  }
+
+  const catOptions = '<option value="">— Sin asignar —</option>' +
+    currentCatalog.map(p => `<option value="${p.id}">${p.descripcion}</option>`).join('');
+
+  // Show/hide confirm-all button
+  const hasSuggested = filtered.some(p => p.status === 'suggested');
+  document.getElementById('btn-confirm-all').style.display = hasSuggested ? '' : 'none';
+
+  const rows = filtered.map(p => {
+    const selClass = p.id_catalogo ? 'own-select mapped' : 'own-select unmapped';
+    const badgeClass = p.status === 'confirmed' ? 'confirmed' : p.status === 'suggested' ? 'suggested' : 'empty';
+    const badgeText = { confirmed: 'Confirmado', suggested: 'Sugerido', empty: 'Pendiente' }[p.status] || 'Pendiente';
+    const score = p.score > 0 ? `<div>${Math.round(p.score*100)}%</div><div class="score-bar"><div class="score-fill" style="width:${p.score*100}%"></div></div>` : '—';
+    const confirmBtn = p.status === 'suggested'
+      ? `<button class="btn btn-sm" style="background:#2d6a4f;color:#fff;margin-left:6px" onclick="confirmProduct('${esc(p.nombre_lab)}')">✓</button>`
+      : '';
+
+    // Build options with selected
+    const opts = '<option value="">— Sin asignar —</option>' +
+      currentCatalog.map(c => `<option value="${c.id}"${c.id === p.id_catalogo ? ' selected' : ''}>${c.descripcion}</option>`).join('');
+
+    return `<tr style="${p.status === 'suggested' ? 'background:#fffbf0' : ''}">
+      <td class="name-lab" title="${esc(p.nombre_lab)}">${esc(p.nombre_lab)}</td>
+      <td class="arrow">→</td>
+      <td class="name-own" style="display:flex;align-items:center;gap:4px">
+        <div style="flex:1;position:relative" id="cell-${esc(p.nombre_lab).replace(/[^a-z0-9]/gi,'_')}">
+          <select class="${selClass}" style="width:100%" onchange="mapProduct('${esc(p.nombre_lab)}',this.value,this.options[this.selectedIndex].text)">
+            ${opts}
+          </select>
+        </div>
+        <button class="btn btn-sm" style="background:var(--bg);border:1px solid var(--border);padding:4px 7px;font-size:13px" title="Buscar libremente" onclick="openFreeSearch('${esc(p.nombre_lab)}')">&#9998;</button>
+        ${confirmBtn}
+      </td>
+      <td><span class="badge ${badgeClass}">${badgeText}</span></td>
+      <td><div class="score-wrap">${score}</div></td>
+    </tr>`;
+  });
+
+  wrap.innerHTML = `<table>
+    <thead><tr><th>NOMBRE DEL LAB</th><th></th><th>NUESTRO SISTEMA</th><th>ESTADO</th><th>SCORE</th></tr></thead>
+    <tbody>${rows.join('')}</tbody>
+  </table>`;
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+// ── MAP PRODUCT ─────────────────────────────────────────────────
+async function mapProduct(nombreLab, idCatalogo, nombreCatalogo) {
+  await fetch('/api/map', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ laboratorio: currentLab, nombre_lab: nombreLab, id_catalogo: idCatalogo, nombre_catalogo: nombreCatalogo })
+  });
+  // Update local state
+  const p = currentProducts.find(x => x.nombre_lab === nombreLab);
+  if (p) {
+    p.id_catalogo = idCatalogo;
+    p.nombre_catalogo = nombreCatalogo;
+    p.score = idCatalogo ? 1.0 : 0;
+    p.status = idCatalogo ? 'confirmed' : 'empty';
+  }
+  const mapped = currentProducts.filter(x => x.status === 'confirmed').length;
+  document.getElementById('content-sub').textContent = `${currentProducts.length} productos · ${mapped} mapeados`;
+  // Re-render just the row badge (lightweight)
+  renderTable();
+  loadStats();
+  loadLabList();
+}
+
+// ── FILTER / SEARCH ─────────────────────────────────────────────
+function setFilter(f) {
+  currentFilter = f;
+  ['all','suggested','mapped','unmapped'].forEach(id => document.getElementById(`f-${id}`).classList.remove('active'));
+  document.getElementById(`f-${f}`).classList.add('active');
+  renderTable();
+}
+function filterProducts() {
+  searchTerm = document.getElementById('search-input').value;
+  renderTable();
+}
+
+// ── FREE SEARCH ───────────────────────────────────────────────
+let freeSearchProduct = null;
+function openFreeSearch(nombreLab) {
+  freeSearchProduct = nombreLab;
+  document.getElementById('free-search-lab-name').textContent = '« ' + nombreLab + ' »';
+  document.getElementById('free-search-input').value = '';
+  filterFreeSearch();
+  openModal('modal-free-search');
+  setTimeout(() => document.getElementById('free-search-input').focus(), 100);
+}
+function filterFreeSearch() {
+  const q = document.getElementById('free-search-input').value.toLowerCase();
+  const results = currentCatalog.filter(c => c.descripcion.toLowerCase().includes(q)).slice(0, 50);
+  const container = document.getElementById('free-search-results');
+  if (!results.length) {
+    container.innerHTML = '<div style="padding:12px;color:var(--muted);font-size:12px;text-align:center">Sin resultados</div>';
+    return;
+  }
+  container.innerHTML = results.map(c =>
+    `<div style="padding:8px 12px;cursor:pointer;font-size:12px;border-bottom:1px solid var(--border)" 
+         onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background=''" 
+         onclick="selectFreeSearch('${esc(c.id)}','${esc(c.descripcion)}')">
+      <span style="font-family:var(--mono);color:var(--muted);font-size:10px">[${esc(c.id)}]</span> ${esc(c.descripcion)}
+    </div>`
+  ).join('');
+}
+async function selectFreeSearch(idCatalogo, nombreCatalogo) {
+  closeModal('modal-free-search');
+  await mapProduct(freeSearchProduct, idCatalogo, nombreCatalogo);
+  showToast('Equivalencia guardada', 'success');
+}
+
+// ── CONFIRM SUGGESTED ──────────────────────────────────────────
+async function confirmProduct(nombreLab) {
+  await fetch('/api/confirm', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ laboratorio: currentLab, nombre_lab: nombreLab })
+  });
+  const p = currentProducts.find(x => x.nombre_lab === nombreLab);
+  if (p) { p.status = 'confirmed'; p.score = 1.0; }
+  const mapped = currentProducts.filter(x => x.status === 'confirmed').length;
+  document.getElementById('content-sub').textContent = `${currentProducts.length} productos · ${mapped} mapeados`;
+  renderTable();
+  loadStats();
+  loadLabList();
+}
+
+async function confirmAllSuggested() {
+  const r = await fetch(`/api/confirm_all/${encodeURIComponent(currentLab)}`, { method: 'POST' });
+  const d = await r.json();
+  currentProducts.forEach(p => { if (p.status === 'suggested') { p.status = 'confirmed'; p.score = 1.0; } });
+  const mapped = currentProducts.filter(x => x.status === 'confirmed').length;
+  document.getElementById('content-sub').textContent = `${currentProducts.length} productos · ${mapped} mapeados`;
+  renderTable();
+  loadStats();
+  loadLabList();
+  showToast(`${d.confirmed} productos confirmados`, 'success');
+}
+
+// ── AI MATCH ────────────────────────────────────────────────────
+async function runAI() {
+  if (!currentLab) return;
+  const apiKey = loadApiKey();
+  if (!apiKey) { showToast('Ingresá tu API Key de Anthropic en la barra lateral', 'error'); return; }
+
+  const unmapped = currentProducts.filter(p => p.status !== 'confirmed').map(p => p.nombre_lab);
+  if (!unmapped.length) { showToast('Todos los productos ya están mapeados', 'info'); return; }
+
+  document.getElementById('ai-banner').classList.add('show');
+  document.getElementById('btn-ai').disabled = true;
+
+  const CHUNK = 20;
+  for (let i = 0; i < unmapped.length; i += CHUNK) {
+    const chunk = unmapped.slice(i, i + CHUNK);
+    const pct = Math.round((i / unmapped.length) * 100);
+    document.getElementById('ai-progress').style.width = pct + '%';
+    document.getElementById('ai-status').textContent = `Procesando ${Math.min(i+CHUNK, unmapped.length)} de ${unmapped.length} productos...`;
+
+    try {
+      const r = await fetch('/api/ai_match', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json', 'X-API-Key': apiKey},
+        body: JSON.stringify({ laboratorio: currentLab, productos: chunk, catalogo: currentCatalog })
+      });
+      const d = await r.json();
+      if (d.error) { showToast('Error IA: ' + d.error, 'error'); break; }
+    } catch(e) { showToast('Error de conexión: ' + e.message, 'error'); break; }
+    await new Promise(res => setTimeout(res, 400));
+  }
+
+  document.getElementById('ai-progress').style.width = '100%';
+  document.getElementById('ai-status').textContent = '¡Listo! Revisá las sugerencias.';
+  setTimeout(() => document.getElementById('ai-banner').classList.remove('show'), 2500);
+  document.getElementById('btn-ai').disabled = false;
+
+  // Reload lab data
+  await selectLab(currentLab);
+  setFilter('suggested');
+  showToast('Sugerencias generadas — revisalas y confirmá', 'success');
+}
+
+// ── AI MATCH ALL LABS ───────────────────────────────────────────
+async function runAIAll() {
+  const apiKey = loadApiKey();
+  if (!apiKey) { showToast('Ingresá tu API Key de Anthropic en la barra lateral', 'error'); return; }
+
+  const r = await fetch('/api/labs');
+  const labs = await r.json();
+  const pending = labs.filter(l => l.mapped < l.total);
+  if (!pending.length) { showToast('Todos los labs ya están mapeados', 'info'); return; }
+
+  document.getElementById('btn-ai-all').disabled = true;
+  document.getElementById('ai-banner').classList.add('show');
+
+  let labsDone = 0;
+  for (const lab of pending) {
+    document.getElementById('ai-status').textContent = `Lab ${labsDone + 1}/${pending.length}: ${lab.name}...`;
+    document.getElementById('ai-progress').style.width = Math.round((labsDone / pending.length) * 100) + '%';
+
+    const labR = await fetch(`/api/lab/${encodeURIComponent(lab.name)}`);
+    const labD = await labR.json();
+    const unmapped = labD.productos.filter(p => p.status !== 'confirmed').map(p => p.nombre_lab);
+    if (!unmapped.length) { labsDone++; continue; }
+
+    const CHUNK = 20;
+    for (let i = 0; i < unmapped.length; i += CHUNK) {
+      const chunk = unmapped.slice(i, i + CHUNK);
+      try {
+        await fetch('/api/ai_match', {
+          method: 'POST',
+          headers: {'Content-Type':'application/json', 'X-API-Key': apiKey},
+          body: JSON.stringify({ laboratorio: lab.name, productos: chunk, catalogo: labD.catalogo })
+        });
+      const d = await r.json();
+      if (d.error) { showToast('Error IA: ' + d.error, 'error'); labsDone++; continue; }
+    } catch(e) { showToast('Error de conexión: ' + e.message, 'error'); labsDone++; continue; }
+      await new Promise(res => setTimeout(res, 400));
+    }
+    labsDone++;
+  }
+
+  document.getElementById('ai-progress').style.width = '100%';
+  document.getElementById('ai-status').textContent = `¡Listo! ${pending.length} labs procesados.`;
+  setTimeout(() => document.getElementById('ai-banner').classList.remove('show'), 3000);
+  document.getElementById('btn-ai-all').disabled = false;
+
+  await loadStats();
+  await loadLabList();
+
+  // Auto-select first lab with suggestions if none selected
+  const labsRefresh = await (await fetch('/api/labs')).json();
+  const firstWithSuggestions = labsRefresh.find(l => l.mapped < l.total);
+  const labToShow = currentLab || (firstWithSuggestions && firstWithSuggestions.name);
+  if (labToShow) {
+    await selectLab(labToShow);
+    setFilter('suggested');
+  }
+  showToast(`${pending.length} labs procesados — revisá las sugerencias`, 'success');
+}
+
+// ── ADD PRODUCT ─────────────────────────────────────────────────
+async function saveProduct() {
+  const name = document.getElementById('np-name').value.trim();
+  if (!name) return;
+  let idCat = document.getElementById('np-cat-id').value;
+  let descCat = document.getElementById('np-cat-name').value;
+  // Si hay nombre manual, usarlo
+  const manualName = document.getElementById('np-manual-name').value.trim();
+  if (idCat && manualName) descCat = manualName;
+
+  await fetch('/api/add_product', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ laboratorio: currentLab, nombre_lab: name, id_catalogo: idCat, nombre_catalogo: descCat })
+  });
+  if (idCat && descCat) {
+    await fetch('/api/map', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ laboratorio: currentLab, nombre_lab: name, id_catalogo: idCat, nombre_catalogo: descCat })
+    });
+  }
+  closeModal('modal-product');
+  document.getElementById('np-name').value = '';
+  document.getElementById('np-search').value = '';
+  document.getElementById('np-code-input').value = '';
+  document.getElementById('np-code-input').style.borderColor = '';
+  clearNpSelected();
+  await selectLab(currentLab);
+  showToast('Producto agregado', 'success');
+}
+
+function filterNpSearch() {
+  const q = document.getElementById('np-search').value.toLowerCase();
+  const resultsEl = document.getElementById('np-search-results');
+  if (!q) { resultsEl.style.display = 'none'; return; }
+  const results = currentCatalog.filter(c => c.descripcion.toLowerCase().includes(q)).slice(0, 40);
+  resultsEl.style.display = results.length ? '' : 'none';
+  resultsEl.innerHTML = results.map(c =>
+    `<div style="padding:7px 12px;cursor:pointer;font-size:12px;border-bottom:1px solid var(--border)" 
+         onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background=''" 
+         onclick="selectNpProduct('${esc(c.id)}','${esc(c.descripcion)}')">
+      <span style="font-family:var(--mono);color:var(--muted);font-size:10px">[${esc(c.id)}]</span> ${esc(c.descripcion)}
+    </div>`
+  ).join('');
+}
+function selectNpProduct(id, desc) {
+  document.getElementById('np-cat-id').value = id;
+  document.getElementById('np-cat-name').value = desc;
+  document.getElementById('np-search').value = '';
+  document.getElementById('np-search-results').style.display = 'none';
+  document.getElementById('np-selected').style.display = 'block';
+  document.getElementById('np-selected-text').textContent = '[' + id + '] ' + desc;
+}
+function lookupCode() {
+  const code = document.getElementById('np-code-input').value.trim();
+  if (!code) { clearNpSelected(); return; }
+  const match = currentCatalog.find(c => c.id === code);
+  if (match) {
+    selectNpProduct(match.id, match.descripcion);
+    document.getElementById('np-code-input').style.borderColor = 'var(--green)';
+    document.getElementById('np-manual-name-wrap').style.display = 'none';
+  } else {
+    document.getElementById('np-code-input').style.borderColor = 'var(--red)';
+    document.getElementById('np-cat-id').value = code;
+    document.getElementById('np-cat-name').value = '';
+    document.getElementById('np-selected').style.display = 'none';
+    document.getElementById('np-manual-name-wrap').style.display = 'block';
+    document.getElementById('np-manual-name').focus();
+  }
+}
+function clearNpSelected() {
+  document.getElementById('np-cat-id').value = '';
+  document.getElementById('np-cat-name').value = '';
+  document.getElementById('np-selected').style.display = 'none';
+  document.getElementById('np-code-input').value = '';
+  document.getElementById('np-code-input').style.borderColor = '';
+  document.getElementById('np-manual-name-wrap').style.display = 'none';
+  document.getElementById('np-manual-name').value = '';
+}
+
+// ── ADD LAB ─────────────────────────────────────────────────────
+async function saveLab() {
+  const name = document.getElementById('nl-name').value.trim();
+  const domain = document.getElementById('nl-domain').value.trim();
+  const provRaw = document.getElementById('nl-prov-ids').value.trim();
+  const provIds = provRaw ? provRaw.split(',').map(x => parseInt(x.trim())).filter(n => !isNaN(n)) : [];
+  if (!name) return;
+  await fetch('/api/add_lab', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ nombre: name, dominio: domain, proveedor_ids: provIds })
+  });
+  closeModal('modal-lab');
+  document.getElementById('nl-name').value = '';
+  document.getElementById('nl-domain').value = '';
+  document.getElementById('nl-prov-ids').value = '';
+  await loadLabList();
+  await loadStats();
+  showToast('Laboratorio agregado', 'success');
+}
+
+// ── EXPORT / IMPORT ─────────────────────────────────────────────
+function toggleLabMenu(e) {
+  e.stopPropagation();
+  const dd = document.getElementById('lab-dropdown');
+  dd.style.display = dd.style.display === 'none' ? 'block' : 'none';
+}
+document.addEventListener('click', () => {
+  const dd = document.getElementById('lab-dropdown');
+  if (dd) dd.style.display = 'none';
+});
+
+function openEditIds() {
+  document.getElementById('lab-dropdown').style.display = 'none';
+  if (!currentLab) return;
+  document.getElementById('edit-ids-labname').textContent = currentLab;
+  const ids = (currentLabData && currentLabData.proveedor_ids && currentLabData.proveedor_ids.length)
+    ? currentLabData.proveedor_ids[0] : '';
+  document.getElementById('edit-ids-value').value = ids;
+  openModal('modal-edit-ids');
+}
+
+async function saveLabIds() {
+  const val = document.getElementById('edit-ids-value').value.trim();
+  const ids = val ? [parseInt(val)] : [];
+  const r = await fetch('/api/update_lab_ids', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ nombre: currentLab, proveedor_ids: ids })
+  });
+  if (!r.ok) { showToast('Error al guardar', 'error'); return; }
+  closeModal('modal-edit-ids');
+  await loadLabList();
+  showToast('ID actualizado', 'success');
+}
+
+async function deleteLab() {
+  document.getElementById('lab-dropdown').style.display = 'none';
+  if (!currentLab) return;
+  if (!confirm(`¿Eliminar el laboratorio "${currentLab}"?\nEsto borrará todas sus equivalencias y productos.`)) return;
+  const r = await fetch('/api/delete_lab', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ nombre: currentLab })
+  });
+  if (!r.ok) { showToast('Error al eliminar', 'error'); return; }
+  currentLab = null;
+  document.getElementById('content-title').textContent = 'Seleccioná un laboratorio';
+  document.getElementById('content-sub').textContent = '← Elegí un lab de la lista';
+  document.getElementById('lab-menu-wrap').style.display = 'none';
+  document.getElementById('header-actions').style.display = 'none';
+  document.getElementById('toolbar').style.display = 'none';
+  document.getElementById('table-wrap').innerHTML = '';
+  await loadLabList();
+  await loadStats();
+  showToast('Laboratorio eliminado', 'success');
+}
+
+function exportCSV() {
+  window.location.href = '/api/export';
+}
+async function importCSV(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const form = new FormData();
+  form.append('file', file);
+  const r = await fetch('/api/import', { method:'POST', body: form });
+  const d = await r.json();
+  await loadStats();
+  await loadLabList();
+  if (currentLab) await selectLab(currentLab);
+  showToast(`${d.imported} equivalencias importadas`, 'success');
+  input.value = '';
+}
+
+// ── MODALS ───────────────────────────────────────────────────────
+function openModal(id) { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', e => { if (e.target === el) el.classList.remove('show'); });
+});
+
+// ── TOAST ────────────────────────────────────────────────────────
+function showToast(msg, type='info') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${type} show`;
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ── INIT ─────────────────────────────────────────────────────────
+loadApiKey();
+loadStats();
+loadLabList();
+</script>
+</body>
+</html>
